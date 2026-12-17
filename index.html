@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>GPO Fam Card (test)</title>
+<meta name="theme-color" content="#0b1626">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GPO">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1626;color:#eef4fb;font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#4fb0e8;color:#0b1626;padding:18px 20px}
+header b{font-size:26px;display:block;line-height:1.2}
+header span{font-size:15px}
+main{max-width:480px;margin:0 auto;padding:22px 20px 60px}
+h1{font-size:27px;line-height:1.2;margin:0 0 8px}
+p{margin:0 0 16px}
+label{display:block;font-weight:600;margin:18px 0 6px}
+input{width:100%;font-size:20px;padding:14px;border-radius:10px;border:2px solid #4a6280;background:#fff;color:#0b1626}
+button{width:100%;font-family:inherit;font-size:20px;font-weight:700;line-height:1.2;padding:18px;border:0;border-radius:12px;background:#ff7a1a;color:#0b1626;margin-top:24px;cursor:pointer}
+button.second{background:transparent;color:#eef4fb;border:2px solid #4a6280;margin-top:14px}
+button:focus-visible,input:focus-visible{outline:4px solid #ffd166;outline-offset:2px}
+.note{font-size:15px;color:#b9cbe0}
+.card{background:#16273f;border-radius:16px;padding:20px;margin:0 0 22px}
+.card .big{font-size:44px;font-weight:800;line-height:1.1}
+ol{padding-left:26px;margin:0}
+li{margin:0 0 16px;padding-left:4px}
+.err{color:#ffb4a2;font-weight:600;min-height:26px;margin:12px 0 0}
+.ok{background:#1d6b45;border-radius:12px;padding:14px 16px;font-weight:700;margin:0 0 20px}
+svg.i{width:26px;height:26px;vertical-align:-6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><b>GPO Fam Card</b><span>Test page. Please use a made-up name and number.</span></header>
+<main>
+
+<section id="join">
+  <h1>Join free</h1>
+  <p>Nothing to download.</p>
+  <form id="f" novalidate>
+    <label for="n">Name</label>
+    <input id="n" autocomplete="off" maxlength="40">
+    <label for="m">Mobile number</label>
+    <input id="m" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="671 555 0100">
+    <p class="err" id="e" role="alert"></p>
+    <button type="submit">Join</button>
+  </form>
+  <p class="note" style="margin-top:18px">This test does not send or keep what you type.</p>
+</section>
+
+<section id="done" hidden>
+  <div class="ok" id="okmsg">You are in!</div>
+  <h1>Put the GPO logo on your phone</h1>
+  <p>Next time, just tap the logo.</p>
+
+  <div class="card" id="oneTap" hidden>
+    <button id="install" type="button" style="margin-top:0">Add the GPO logo</button>
+  </div>
+
+  <div class="card" id="ios" hidden>
+    <ol>
+      <li>Tap <b>Share</b>
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>.
+        If you do not see it, tap <b>&#8943;</b> first.</li>
+      <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+      <li>Tap <b>Add</b>.</li>
+    </ol>
+  </div>
+
+  <div class="card" id="android" hidden>
+    <ol>
+      <li>Tap <b>&#8942;</b> at the top right.</li>
+      <li>Tap <b>Add to Home screen</b>.</li>
+      <li>Tap <b>Install</b> or <b>Add</b>.</li>
+    </ol>
+  </div>
+
+  <div class="card" id="pc" hidden>Please open this page on your phone.</div>
+  <p class="note" id="time"></p>
+  <button class="second" id="again" type="button">Start over (next person)</button>
+</section>
+
+<section id="home" hidden>
+  <div class="ok">You opened it from the GPO logo. Test finished!</div>
+  <h1>My GPO Fam Card</h1>
+  <div class="card"><div>Visits</div><div class="big">1</div></div>
+  <p class="note">Sample number. Please show this screen to the person who asked you.</p>
+</section>
+
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var ua = navigator.userAgent;
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/.test(ua);
+  var fromLogo = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var start = Date.now(), prompt = null;
+
+  function show(id) {
+    ['join', 'done', 'home'].forEach(function (s) { $(s).hidden = s !== id; });
+    window.scrollTo(0, 0);
+  }
+  function guide() {
+    $('oneTap').hidden = !prompt;
+    $('ios').hidden = !isIOS;
+    $('android').hidden = !isAndroid || !!prompt;
+    $('pc').hidden = isIOS || isAndroid || !!prompt;
+  }
+
+  // The manifest gives Android its one-tap button. iPhone uses the tags in the head.
+  if (!isIOS) {
+    var l = document.createElement('link');
+    l.rel = 'manifest'; l.href = 'manifest.webmanifest';
+    document.head.appendChild(l);
+  }
+  window.addEventListener('beforeinstallprompt', function (ev) {
+    ev.preventDefault(); prompt = ev; guide();
+  });
+  window.addEventListener('appinstalled', function () {
+    prompt = null; $('okmsg').textContent = 'The GPO logo is on your phone. Close this page and tap the logo.';
+    guide(); $('android').hidden = true; $('pc').hidden = true;
+  });
+  $('install').addEventListener('click', function () {
+    if (!prompt) return;
+    prompt.prompt();
+    prompt.userChoice.then(function () { prompt = null; guide(); });
+  });
+
+  $('f').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var digits = $('m').value.replace(/\D/g, '');
+    if (!$('n').value.trim()) { $('e').textContent = 'Please type a name.'; $('n').focus(); return; }
+    if (digits.length < 7) { $('e').textContent = 'Please type a number with 7 digits or more.'; $('m').focus(); return; }
+    $('e').textContent = '';
+    $('time').textContent = 'Time to join: ' + Math.round((Date.now() - start) / 1000) + ' seconds';
+    guide(); show('done');
+  });
+  $('again').addEventListener('click', function () {
+    $('f').reset(); start = Date.now(); $('okmsg').textContent = 'You are in!'; show('join');
+  });
+
+  if (fromLogo) show('home');
+})();
+</script>
+</body>
+</html>
